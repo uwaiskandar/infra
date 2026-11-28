@@ -1,0 +1,17 @@
+version: "3"
+services:
+  nginx:
+    container_name: nginx
+    restart: always
+    image: nginx:alpine
+    working_dir: /app
+    volumes:
+      # - ./nginx.conf:/etc/nginx/nginx.conf #set custom nginx conf here
+    ports:
+      - 80:80
+      - 443:443
+
+networks:
+    default:
+        external:
+            name: devel_network

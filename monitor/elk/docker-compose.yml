@@ -1,0 +1,46 @@
+version: '3'
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.9.0
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      # Heap 4GB
+      - ES_JAVA_OPTS=-Xms4g -Xmx4g
+      # Disk watermark (penting untuk log)
+      - cluster.routing.allocation.disk.watermark.low=85%
+      - cluster.routing.allocation.disk.watermark.high=90%
+      - cluster.routing.allocation.disk.watermark.flood_stage=95%
+    ports:
+      - 9200:9200
+      - 9300:9300
+    volumes:
+      - ./es/data:/usr/share/elasticsearch/data
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:7.9.0
+    container_name: kibana
+    ports:
+      - 5601:5601
+    volumes:
+      - ./kibana/data:/usr/share/kibana/data
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+
+  apm-server:
+    image: docker.elastic.co/apm/apm-server:7.9.0
+    container_name: apm-server
+    ports:
+      - 8200:8200
+    environment:
+      - output.elasticsearch.hosts=http://elasticsearch:9200
+      - setup.kibana.host=kibana:5601
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:7.9.0
+    container_name: logstash
+    ports:
+      - 5000:5000
+    volumes:
+      - ./logstash.conf:/usr/share/logstash/pipeline/logstash.conf
+      - ./logstash/data:/usr/share/logstash/data

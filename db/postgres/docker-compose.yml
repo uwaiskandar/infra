@@ -1,0 +1,17 @@
+version: '3'
+
+services:
+  pgsql:
+    hostname: pgsql
+    container_name: pgsql
+    restart: always
+    image: docker.io/bitnami/postgresql:10
+    ports:
+      - 5432:5432
+    volumes:
+      - ./data/pgsql:/bitnami/postgresql
+      - ./pg_custom.conf:/bitnami/postgresql/conf/conf.d/pg_custom.conf
+    environment:
+      - POSTGRESQL_USERNAME=admin
+      - POSTGRESQL_PASSWORD=JAGASUARA2023
+    user: "0"
